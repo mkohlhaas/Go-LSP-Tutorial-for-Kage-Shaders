@@ -13,7 +13,6 @@ import (
 )
 
 const lsName = "kage-lsp"
-
 var version = "0.1.0"
 
 var (
@@ -47,6 +46,12 @@ func main() {
 		TextDocumentFormatting:     kageFormatting,
 		TextDocumentPrepareRename:  kagePrepareRename,
 		TextDocumentRename:         kageRename,
+		TextDocumentReferences:     kageReferences,
+		TextDocumentCodeAction:     kageCodeAction,
+		TextDocumentSignatureHelp:  kageSignatureHelp,
+		TextDocumentSemanticTokensFull: kageSemanticTokensFull,
+		TextDocumentDocumentHighlight: kageDocumentHighlight,
+		TextDocumentFoldingRange:   kageFoldingRange,
 	}
 
 	srv := server.NewServer(&handler, lsName, true)
@@ -60,6 +65,18 @@ func initialize(ctx *glsp.Context, params *protocol.InitializeParams) (any, erro
 
 	if capabilities.CompletionProvider != nil {
 		capabilities.CompletionProvider.TriggerCharacters = []string{"."}
+	}
+	if capabilities.SignatureHelpProvider != nil {
+		capabilities.SignatureHelpProvider.TriggerCharacters = []string{"(", ","}
+	}
+
+	fullTokens := true
+	capabilities.SemanticTokensProvider = protocol.SemanticTokensOptions{
+		Legend: protocol.SemanticTokensLegend{
+			TokenTypes:     semanticTokenTypes,
+			TokenModifiers: semanticTokenModifiers,
+		},
+		Full: fullTokens,
 	}
 
 	return protocol.InitializeResult{

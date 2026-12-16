@@ -13,7 +13,6 @@ import (
 )
 
 const lsName = "kage-lsp"
-
 var version = "0.1.0"
 
 var (
@@ -34,12 +33,12 @@ func main() {
 	commonlog.Configure(2, &logPath)
 
 	handler = protocol.Handler{
-		Initialize:                 initialize,
-		Initialized:                initialized,
-		Shutdown:                   shutdown,
-		TextDocumentDidOpen:        didOpen,
-		TextDocumentDidChange:      didChange,
-		TextDocumentDidClose:       didClose,
+		Initialize:            initialize,
+		Initialized:           initialized,
+		Shutdown:              shutdown,
+		TextDocumentDidOpen:   didOpen,
+		TextDocumentDidChange: didChange,
+		TextDocumentDidClose:  didClose,
 		TextDocumentHover:          kageHover,
 		TextDocumentCompletion:     kageCompletion,
 		TextDocumentDefinition:     kageDefinition,
@@ -47,6 +46,7 @@ func main() {
 		TextDocumentFormatting:     kageFormatting,
 		TextDocumentPrepareRename:  kagePrepareRename,
 		TextDocumentRename:         kageRename,
+		TextDocumentCodeAction:     kageCodeAction,
 	}
 
 	srv := server.NewServer(&handler, lsName, true)

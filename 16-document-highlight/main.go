@@ -13,7 +13,6 @@ import (
 )
 
 const lsName = "kage-lsp"
-
 var version = "0.1.0"
 
 var (
@@ -47,6 +46,7 @@ func main() {
 		TextDocumentFormatting:     kageFormatting,
 		TextDocumentPrepareRename:  kagePrepareRename,
 		TextDocumentRename:         kageRename,
+		TextDocumentDocumentHighlight: kageDocumentHighlight,
 	}
 
 	srv := server.NewServer(&handler, lsName, true)
