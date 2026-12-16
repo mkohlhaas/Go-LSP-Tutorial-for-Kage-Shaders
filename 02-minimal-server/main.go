@@ -12,6 +12,7 @@ import (
 
 const lsName = "kage-lsp"
 var version = "0.1.0"
+
 var handler protocol.Handler
 
 func main() {
@@ -23,6 +24,7 @@ func main() {
 	logPath := "/tmp/kage-lsp.log"
 	commonlog.Configure(2, &logPath)
 
+	handler = protocol.Handler{
 		Initialize:  initialize,
 		Initialized: initialized,
 		Shutdown:    shutdown,
