@@ -1,0 +1,22 @@
+# Build artifacts
+kage-lsp
+**/kage-lsp
+
+# Go build artifacts
+*.exe
+*.test
+*.out
+
+# Logs
+*.log
+/tmp/kage-lsp.log
+
+# IDE/Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
