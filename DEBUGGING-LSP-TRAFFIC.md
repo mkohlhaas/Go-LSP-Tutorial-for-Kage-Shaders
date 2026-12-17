@@ -68,30 +68,33 @@ set -eu
 IN_LOG="/tmp/kage-lsp.editor-to-server.log"
 OUT_LOG="/tmp/kage-lsp.server-to-editor.log"
 
-: > "$IN_LOG"
-: > "$OUT_LOG"
+: >"$IN_LOG"
+: >"$OUT_LOG"
 
 # stdin: editor -> server
 # stdout: server -> editor
-tee -a "$IN_LOG" | /absolute/path/to/kage-lsp "$@" | tee -a "$OUT_LOG"
+tee -a "$IN_LOG" | kage-lsp "$@" | tee -a "$OUT_LOG"
 ```
 
-Make it executable:
+Make it executable and place it in your PATH (e.g., `~/.local/bin`):
 
 ```bash
-chmod +x /absolute/path/to/kage-lsp-trace.sh
+chmod +x kage-lsp-trace.sh
+cp kage-lsp-trace.sh ~/.local/bin/
 ```
+
+The script uses `kage-lsp` from your PATH, so it works with any version in `~/.local/bin/kage-lsp` or the tutorial step binaries if they're in PATH.
 
 ### Point Neovim/LazyVim to the wrapper
 
-Use the wrapper as the LSP command:
+Use the wrapper as the LSP command (since it's in PATH):
 
 ```lua
 vim.filetype.add({ extension = { kage = "kage" } })
 vim.treesitter.language.register("go", "kage")
 
 vim.lsp.config("kage_lsp", {
-  cmd = { "/absolute/path/to/kage-lsp-trace.sh" }, -- wrapper instead of binary
+  cmd = { "kage-lsp-trace.sh" }, -- wrapper instead of binary
   filetypes = { "kage" },
   root_markers = { "go.mod", ".git" },
 })
@@ -118,7 +121,7 @@ You will see raw LSP JSON-RPC frames (`Content-Length` headers + JSON payloads),
 
 ## Testing a specific tutorial step
 
-You can point the wrapper (or Neovim config) at a binary built from any step to observe how behavior changes.
+You can point the wrapper at a binary built from any step to observe how behavior changes. Since the wrapper uses `kage-lsp` from PATH, temporarily add the step's binary to PATH or create a step-specific wrapper.
 
 Example (step 11):
 
@@ -126,9 +129,21 @@ Example (step 11):
 cd 11-find-references
 go mod tidy
 go build -o kage-lsp .
+# Option 1: Prepend to PATH for this session
+export PATH="$(pwd):$PATH"
+# Option 2: Create a step-specific wrapper
+cat > kage-lsp-trace-11.sh <<'EOF'
+#!/usr/bin/env bash
+set -eu
+IN_LOG="/tmp/kage-lsp.editor-to-server.log"
+OUT_LOG="/tmp/kage-lsp.server-to-editor.log"
+: >"$IN_LOG"; : >"$OUT_LOG"
+tee -a "$IN_LOG" | "$(pwd)/kage-lsp" "$@" | tee -a "$OUT_LOG"
+EOF
+chmod +x kage-lsp-trace-11.sh
 ```
 
-Then set `cmd` to that step's binary or make the wrapper call that binary path.
+Then set `cmd` to `kage-lsp-trace-11.sh` in your LSP config.
 
 This is useful for comparing protocol behavior across steps (e.g., step 02 vs step 11 vs step 21).
 
