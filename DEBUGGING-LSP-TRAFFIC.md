@@ -18,9 +18,21 @@ vim.lsp.set_log_level(vim.log.levels.DEBUG) -- use TRACE for more detail
 
 Then in Neovim:
 
-- `:LspInfo` - confirm `kage_lsp` is attached
-- `:LspLog` - open the Neovim LSP log
+- `:LspInfo` - confirm `kage_lsp` is attached (standard Neovim)
+- `:LspLog` - open the Neovim LSP log (standard Neovim)
 - `:lua vim.print(vim.lsp.get_log_path())` - print the log file path
+- `:lua vim.lsp.set_log_level(vim.log.levels.DEBUG)` - enable debug logging at runtime
+- `:e ~/.local/state/nvim/logs/lsp.log` - open the LSP log file directly
+
+### LazyVim equivalents
+
+If using LazyVim, the standard `:LspInfo` and `:LspLog` don't exist. Use:
+
+- `:checkhealth lsp` - shows attached LSP clients and their status
+- `:lua print(vim.inspect(vim.lsp.get_clients({ name = "kage_lsp" })))` - check if kage_lsp is attached
+- `:LspRestart` - restart LSP servers (works in LazyVim via nvim-lspconfig)
+- `:e ~/.local/state/nvim/logs/lsp.log` - open the LSP log file directly
+- `:lua vim.lsp.set_log_level(vim.log.levels.DEBUG)` - enable debug logging at runtime
 
 This is usually the fastest way to confirm what Neovim is sending/receiving.
 
