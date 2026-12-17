@@ -19,7 +19,7 @@ It walks through building a Kage language server (`kage-lsp`) that editors can u
 - Code actions, semantic tokens, document highlight, and folding ranges
 - Neovim integration/config examples, packaging assets, and docs
 
-> Note: Steps 11-17 are implemented as standalone steps in this repo (each with its own feature source file). Inlay hints (step 15) are stubbed because this tutorial uses `glsp` v0.2.2 (LSP 3.16). See `15-inlay-hints/README.md`.
+> **Note:** Steps 11–17 are implemented as standalone steps in this repo (each with its own feature source file). Inlay hints (step 15) are stubbed because this tutorial uses `glsp` v0.2.2 (LSP 3.16). See `15-inlay-hints/README.md`.
 
 ## Step Inventory (24 Steps)
 
@@ -95,11 +95,11 @@ go test -v ./...
 
 The repo includes Neovim integration examples:
 
-- `20-neovim-integration/init.lua` (example `lazy.nvim` setup)
-- `21-complete-project/ftdetect/kage.lua` (filetype detection)
-- `21-complete-project/lsp/kage_lsp.lua` (native Neovim 0.11+ LSP config)
+- `20-neovim-integration/init.lua` — full `lazy.nvim` setup with inlay hints, folding, highlights
+- `21-complete-project/ftdetect/kage.lua` — filetype detection
+- `21-complete-project/lsp/kage_lsp.lua` — native Neovim 0.11+ LSP config
 
-Minimal example:
+### Minimal Setup
 
 ```lua
 {
@@ -112,7 +112,29 @@ Minimal example:
 }
 ```
 
-For a fuller setup (inlay hints, folding, highlights), see `20-neovim-integration/init.lua`.
+### Testing Individual Tutorial Steps (01–17)
+
+Each step directory (`01-project-setup` through `17-folding-ranges`) includes an `init.lua` for loading **that specific step** as a LazyVim plugin.
+
+**Pattern** (e.g., step 03):
+```lua
+-- ~/.config/nvim/lua/plugins/kage-lsp.lua
+return {
+  dir = "/home/schmidh/Gitrepos/Go-LSP-Tutorial-for-Kage-Shaders/03-doc-sync-diagnostics",
+  ft = "kage",
+  config = function()
+    vim.treesitter.language.register("go", "kage")
+    vim.lsp.enable("kage_lsp")
+  end,
+}
+```
+
+**To test:**
+1. Build the step's binary: `cd 03-doc-sync-diagnostics && go mod tidy && go build -o kage-lsp . && cp kage-lsp ~/.local/bin/`
+2. Point your LazyVim config to that step's directory (as above)
+3. Restart Neovim (`:restart`) and open a `.kage` file
+
+> **Note:** Steps 01–17 are incremental — each adds one feature but lacks later ones. For a fully-featured LSP, use **20-neovim-integration** or **21-complete-project**.
 
 ## Architecture Highlights
 
@@ -121,7 +143,7 @@ For a fuller setup (inlay hints, folding, highlights), see `20-neovim-integratio
 - **Scope-aware resolution**: Function parameters and local `:=` variables shadow top-level declarations
 - **Type inference**: Infers common Kage types (`float`, `vec2`, `vec3`, `vec4`, etc.) for `:=` bindings
 - **Safe rename/references**: AST-based symbol handling avoids incorrect matches (e.g. vector swizzles like `.x`)
-- **Protocol target**: Built around `glsp` v0.2.2 (LSP 3.16-era API); inlay hints are intentionally stubbed in this tutorial
+- **Protocol target**: Built around `glsp` v0.2.2 (LSP 3.16-era API); inlay hints are intentionally stubbed
 
 ## Complete Project Layout (`21-complete-project/`)
 
@@ -152,19 +174,17 @@ For a fuller setup (inlay hints, folding, highlights), see `20-neovim-integratio
 
 ## Notes
 
-- Steps are intentionally incremental; each step adds/features code on top of previous ones, and `21-complete-project/` contains the full combined implementation.
-- Step 15 includes an `inlayhints.go` implementation, but it is stubbed in practice due to `glsp` v0.2.2 / LSP 3.16 limitations (see `15-inlay-hints/README.md`).
-- The module path in `go.mod` is currently `github.com/youruser/kage-lsp` (tutorial placeholder).
-- If you plan to publish this as a real plugin/project, update module path, repository URLs, and CI/release config accordingly.
+- Steps are intentionally incremental; each step adds code on top of previous ones, and `21-complete-project/` contains the full combined implementation.
+- Step 15 includes an `inlayhints.go` implementation, but it is stubbed due to `glsp` v0.2.2 / LSP 3.16 limitations (see `15-inlay-hints/README.md`).
+- The module path in `go.mod` is currently `github.com/youruser/kage-lsp` (tutorial placeholder). Update if publishing.
 
 ## Troubleshooting
 
-See `24-troubleshooting/TROUBLESHOOTING.md` for common issues, including:
-
+See `24-troubleshooting/TROUBLESHOOTING.md` for common issues:
 - Linux build errors (missing X11/OpenGL dev packages)
 - LSP JSON-RPC/stdout issues
 - Neovim attachment/config problems
-- Inlay hint limitations (stubbed in this tutorial line)
+- Inlay hint limitations (stubbed in this tutorial)
 
 ## License
 

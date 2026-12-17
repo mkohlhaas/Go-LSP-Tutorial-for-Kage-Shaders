@@ -140,6 +140,75 @@ tail -f /tmp/kage-lsp.log
 └── README.md         # This file
 ```
 
+## Testing Individual Tutorial Steps (01–17)
+
+Each tutorial step directory (01-project-setup through 17-folding-ranges) contains an `init.lua` for LazyVim, allowing you to test that specific feature increment.
+
+### Pattern
+
+Each step has this `init.lua`:
+
+```lua
+-- 03-doc-sync-diagnostics/init.lua
+return {
+  dir = "/home/schmidh/Gitrepos/Go-LSP-Tutorial-for-Kage-Shaders/03-doc-sync-diagnostics",
+  ft = "kage",
+  config = function()
+    vim.treesitter.language.register("go", "kage")
+    vim.lsp.enable("kage_lsp")
+  end,
+}
+```
+
+### To test a specific step:
+
+1. **Build that step's binary:**
+   ```bash
+   cd 03-doc-sync-diagnostics
+   go mod tidy
+   go build -o kage-lsp .
+   cp kage-lsp ~/.local/bin/
+   ```
+
+2. **Point LazyVim to that step's directory:**
+   ```lua
+   -- ~/.config/nvim/lua/plugins/kage-lsp.lua
+   return {
+     dir = "/home/schmidh/Gitrepos/Go-LSP-Tutorial-for-Kage-Shaders/03-doc-sync-diagnostics",
+     ft = "kage",
+     config = function()
+       vim.treesitter.language.register("go", "kage")
+       vim.lsp.enable("kage_lsp")
+     end,
+   }
+   ```
+
+3. **Restart Neovim** (`:restart`) and open a `.kage` file.
+
+### Available steps
+
+| Step | Directory | Feature |
+|------|-----------|---------|
+| 01 | `01-project-setup` | Minimal server skeleton |
+| 02 | `02-minimal-server` | Basic LSP loop |
+| 03 | `03-doc-sync-diagnostics` | Document sync + diagnostics |
+| 04 | `04-real-compiler-validation` | Real compiler validation |
+| 05 | `05-hover-completion-snippets` | Hover + completion + snippets |
+| 06 | `06-goto-definition-doc-symbols` | Go to definition + document symbols |
+| 07 | `07-scope-aware-resolution` | Scope-aware symbol resolution |
+| 08 | `08-type-inference` | Type inference |
+| 09 | `09-code-formatting` | Code formatting |
+| 10 | `10-rename-symbol` | Symbol rename |
+| 11 | `11-find-references` | Find references |
+| 12 | `12-code-actions` | Code actions |
+| 13 | `13-signature-help` | Signature help |
+| 14 | `14-semantic-tokens` | Semantic tokens |
+| 15 | `15-inlay-hints` | Inlay hints |
+| 16 | `16-document-highlight` | Document highlight |
+| 17 | `17-folding-ranges` | Folding ranges |
+
+> **Note:** Steps 01–17 are incremental — each adds one feature but lacks later ones. For a fully-featured LSP, use **20-neovim-integration** or **21-complete-project**.
+
 ## License
 
 Part of the Go-LSP-Tutorial-for-Kage-Shaders series.
