@@ -167,7 +167,8 @@ return {
    cd 03-doc-sync-diagnostics
    go mod tidy
    go build -o kage-lsp .
-   cp kage-lsp ~/.local/bin/
+   ./kage-lsp --version      # verify it builds correctly
+   cp kage-lsp ~/.local/bin/ # or wherever your PATH includes
    ```
 
 2. **Point LazyVim to that step's directory:**

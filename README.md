@@ -114,25 +114,32 @@ The repo includes Neovim integration examples:
 
 ### Testing Individual Tutorial Steps (01–17)
 
-Each step directory (`01-project-setup` through `17-folding-ranges`) includes an `init.lua` for loading **that specific step** as a LazyVim plugin.
+**To test:** (e.g. step 03)
 
-**Pattern** (e.g., step 03):
-```lua
--- ~/.config/nvim/lua/plugins/kage-lsp.lua
-return {
-  dir = "/home/schmidh/Gitrepos/Go-LSP-Tutorial-for-Kage-Shaders/03-doc-sync-diagnostics",
-  ft = "kage",
-  config = function()
-    vim.treesitter.language.register("go", "kage")
-    vim.lsp.enable("kage_lsp")
-  end,
-}
-```
+1. **Build the step's binary:**
+   ```bash
+   cd 03-doc-sync-diagnostics
+   go mod tidy
+   go build -o kage-lsp .
+   ./kage-lsp --version      # verify it builds correctly
+   cp kage-lsp ~/.local/bin/ # or wherever your PATH includes
+   ```
 
-**To test:**
-1. Build the step's binary: `cd 03-doc-sync-diagnostics && go mod tidy && go build -o kage-lsp . && cp kage-lsp ~/.local/bin/`
-2. Point your LazyVim config to that step's directory (as above)
-3. Restart Neovim (`:restart`) and open a `.kage` file
+2. **Point your LazyVim config to that step's directory**
+
+   ```lua
+   -- ~/.config/nvim/lua/plugins/kage-lsp.lua
+   return {
+     dir = "/home/schmidh/Gitrepos/Go-LSP-Tutorial-for-Kage-Shaders/03-doc-sync-diagnostics",
+     ft = "kage",
+     config = function()
+       vim.treesitter.language.register("go", "kage")
+       vim.lsp.enable("kage_lsp")
+     end,
+   }
+   ```
+
+3. **Restart Neovim** (`:restart`) and open a `.kage` file
 
 > **Note:** Steps 01–17 are incremental — each adds one feature but lacks later ones. For a fully-featured LSP, use **20-neovim-integration** or **21-complete-project**.
 
